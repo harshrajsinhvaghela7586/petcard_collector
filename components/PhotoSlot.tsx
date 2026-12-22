@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { PhotoView } from "@/lib/types";
 import { preparePhoto } from "@/lib/image";
 import { errorText } from "@/lib/api";
+import { Camera, Check, Notice, Spinner, Swap, Trash } from "@/components/ui";
 
 type Props = {
   label: string;
@@ -46,33 +47,33 @@ export default function PhotoSlot({ label, hint, photo, disabled, onUpload, onRe
   const off = disabled || busy !== "";
   return (
     <div className="flex flex-col gap-2">
-      <div className="relative aspect-square overflow-hidden rounded-xl border-2 border-dashed border-stone-300 bg-stone-100 data-[filled=true]:border-solid data-[filled=true]:border-green-500" data-filled={!!photo && !local}>
+      <div className={`relative aspect-square overflow-hidden rounded-2xl border-2 transition ${photo && !local ? "border-sage" : "border-dashed border-stone-300 bg-stone-50"}`}>
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={src} alt={label} className="h-full w-full object-cover" />
         ) : (
-          <button type="button" disabled={off} onClick={() => input.current?.click()} className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center text-stone-500 hover:bg-brand-soft disabled:opacity-50" aria-label={`Add ${label}`}>
-            <span className="text-3xl leading-none">📷</span>
-            <span className="text-xs">{hint}</span>
+          <button type="button" disabled={off} onClick={() => input.current?.click()} className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 px-2 text-center text-ink-muted transition hover:bg-brand-soft hover:text-brand disabled:cursor-not-allowed disabled:opacity-50" aria-label={`Add ${label}`}>
+            <span className="grid h-11 w-11 place-items-center rounded-full bg-white shadow-sm"><Camera size={22} /></span>
+            <span className="text-[11px] font-semibold leading-snug">{hint}</span>
           </button>
         )}
         {busy && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/45 text-sm font-semibold text-white">
-            {busy === "upload" ? "Uploading…" : "Removing…"}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-stone-900/55 text-xs font-bold text-white">
+            <Spinner />{busy === "upload" ? "Uploading…" : "Removing…"}
           </div>
         )}
-        {photo && !busy && <span className="absolute left-2 top-2 rounded-full bg-green-600 px-2 py-0.5 text-[11px] font-bold text-white">✓ Saved</span>}
+        {photo && !busy && <span className="chip absolute left-2 top-2 bg-sage text-white shadow"><Check size={12} /> Saved</span>}
       </div>
-      <div className="text-sm font-semibold">{label}</div>
+      <div className="text-sm font-bold">{label}</div>
       {photo ? (
-        <div className="flex gap-2">
-          <button type="button" className="btn btn-ghost flex-1 !px-2 !py-1.5 !text-xs" disabled={off} onClick={() => input.current?.click()}>Replace</button>
-          <button type="button" className="btn btn-ghost flex-1 !px-2 !py-1.5 !text-xs !text-red-600" disabled={off} onClick={remove}>Remove</button>
+        <div className="flex flex-col gap-1.5">
+          <button type="button" className="btn btn-ghost btn-sm w-full" disabled={off} onClick={() => input.current?.click()}><Swap size={14} /> Replace</button>
+          <button type="button" className="btn btn-danger btn-sm w-full" disabled={off} onClick={remove}><Trash size={14} /> Remove</button>
         </div>
       ) : (
-        <button type="button" className="btn btn-primary !py-1.5 !text-xs" disabled={off} onClick={() => input.current?.click()}>Choose / Take photo</button>
+        <button type="button" className="btn btn-primary btn-sm" disabled={off} onClick={() => input.current?.click()}>Choose / Take photo</button>
       )}
-      {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
+      {error && <Notice>{error}</Notice>}
       <input ref={input} type="file" accept="image/*,.heic,.heif" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
     </div>
   );
