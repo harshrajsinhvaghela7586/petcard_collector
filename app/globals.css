@@ -32,7 +32,8 @@ h1, h2, h3 { @apply font-display tracking-tight; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold; }
 }
 
-@keyframes grad-drift { from { transform: translateX(0); } to { transform: translateX(-140px); } }
+/* Shift is a % of the gradient layer itself (which is 260% of the button), so it can never slide out from under the button, whatever its width. -20% of 260% = about half the button width. */
+@keyframes grad-drift { from { transform: translateX(0); } to { transform: translateX(-20%); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
